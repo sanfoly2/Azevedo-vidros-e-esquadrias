@@ -10,6 +10,13 @@ const WHATSAPP = '5521992396653', WHATSAPP_TEXTO = '(21) 99239-6653', MAPA = 'ht
 // Taxas somadas ao preco. taxaCor e taxaCartao sao porcentagem: 0.05 = 5%
 const ADICIONAIS = { vidroColorido: 30, puxador: 50, fechadura: 50, pelicula: 60, taxaCor: 0.05, taxaCartao: 0.07 };
 
+// PORTA DE LAMBRI: o preco sai da medida que o cliente digita (largura e altura em metros), ja com mao de obra.
+// Quando o quilo do aluminio mudar, mexa so em REAJUSTE_ALUMINIO: subiu 5%, coloque 1.05; baixou 3%, coloque 0.97
+const REAJUSTE_ALUMINIO = 1, DESLOCAMENTO = 40; // deslocamento: cobrado uma vez por pedido
+const FORMULAS = {
+  portaLambri: { min: [600, 1800], max: [1100, 2500], conta: (l, a) => REAJUSTE_ALUMINIO * (74.4 * l + 84.8 * a + 29.6 * (l - 0.14) * Math.ceil((a - 0.13) / 0.15 - 1e-6) - 8) + 115.2 }
+};
+
 const CATEGORIAS = [
   { id: 'janela', nome: 'Janelas' }, { id: 'porta', nome: 'Portas' }, { id: 'box', nome: 'Box de banheiro' },
   { id: 'bascula', nome: 'Básculas e capelinhas' }, { id: 'sacada', nome: 'Sacadas e corrimãos' }, { id: 'pia', nome: 'Fechamento de pia' }
@@ -395,6 +402,7 @@ const PRODUTOS = [
     { id: 'veneziana', nome: 'Veneziana' }
   ],
   versaoPadrao: 'lambri',
+  formula: { lambri: 'portaLambri' },
   coresPorVersao: {
     'lambri':    ['branco', 'preto', 'Champanhe'],
     'veneziana': ['branco', 'preto', 'brilho']
