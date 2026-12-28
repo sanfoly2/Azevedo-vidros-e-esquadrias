@@ -4,15 +4,21 @@
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d2b4e",
-  "theme_color": "#0d2b4e",
+  "background_color": "#0b2342",
+  "theme_color": "#0b2342",
   "description": "Catálogo de vidros e esquadrias sob medida.",
   "icons": [
     {
-      "src": "icone.png",
+      "src": "fotos/icone-app.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "fotos/icone-app.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
