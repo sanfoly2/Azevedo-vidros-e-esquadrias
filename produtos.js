@@ -10,11 +10,17 @@ const WHATSAPP = '5521992396653', WHATSAPP_TEXTO = '(21) 99239-6653', MAPA = 'ht
 // Taxas somadas ao preco. taxaCor e taxaCartao sao porcentagem: 0.05 = 5%
 const ADICIONAIS = { vidroColorido: 30, puxador: 50, fechadura: 50, pelicula: 60, taxaCor: 0.05, taxaCartao: 0.07 };
 
-// PORTA DE LAMBRI: o preco sai da medida que o cliente digita (largura e altura em metros), ja com mao de obra.
+// PORTAS DE LAMBRI E VENEZIANA: o preco sai da medida que o cliente digita (largura e altura em metros), ja com mao de obra.
 // Quando o quilo do aluminio mudar, mexa so em REAJUSTE_ALUMINIO: subiu 5%, coloque 1.05; baixou 3%, coloque 0.97
 const REAJUSTE_ALUMINIO = 1, DESLOCAMENTO = 40; // deslocamento: cobrado uma vez por pedido
+// fechamento: [fator por metro, quanto cada peca cobre em metros]. LB-08 cobre 15 cm e VZ-024 cobre 6,5 cm
+// ACRESCIMO_VENEZIANA: mao de obra a mais para cortar e encaixar tantas pecas. 0.10 = 10%
+const ACRESCIMO_VENEZIANA = 0;
+const porta = (l, a, [k, cobre]) => REAJUSTE_ALUMINIO * (74.4 * l + 84.8 * a + k * (l - 0.14) * Math.ceil((a - 0.13) / cobre - 1e-6) - 8) + 115.2;
+const lambri = (l, a) => porta(l, a, [29.6, 0.15]), veneziana = (l, a) => Math.max(lambri(l, a), porta(l, a, [12, 0.065])) * (1 + ACRESCIMO_VENEZIANA); // a veneziana nunca sai mais barata que a de lambri
 const FORMULAS = {
-  portaLambri: { min: [600, 1800], max: [1100, 2500], conta: (l, a) => REAJUSTE_ALUMINIO * (74.4 * l + 84.8 * a + 29.6 * (l - 0.14) * Math.ceil((a - 0.13) / 0.15 - 1e-6) - 8) + 115.2 }
+  portaLambri: { min: [600, 1800], max: [1100, 2500], conta: lambri },
+  portaVeneziana: { min: [600, 1800], max: [1100, 2500], conta: veneziana }
 };
 
 const CATEGORIAS = [
@@ -402,7 +408,7 @@ const PRODUTOS = [
     { id: 'veneziana', nome: 'Veneziana' }
   ],
   versaoPadrao: 'lambri',
-  formula: { lambri: 'portaLambri' },
+  formula: { lambri: 'portaLambri', veneziana: 'portaVeneziana' },
   coresPorVersao: {
     'lambri':    ['branco', 'preto', 'Champanhe'],
     'veneziana': ['branco', 'preto', 'brilho']

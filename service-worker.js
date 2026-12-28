@@ -1,6 +1,6 @@
 // Azevedo Vidros: fotos guardadas no celular depois da primeira vez; o resto vem da internet e, sem sinal, da copia guardada.
 // Trocou uma foto mantendo o mesmo nome? Aumente o numero de FOTOS.
-const APP = 'azevedo-app-v6', FOTOS = 'azevedo-fotos-v27', BASE = ['./', 'estilo.css?v=2', 'produtos.js?v=2', 'acesso.js?v=1', 'app.js?v=2', 'fotos/letra.woff2', 'fotos/emblema.webp', 'fotos/capa.webp'];
+const APP = 'azevedo-app-v7', FOTOS = 'azevedo-fotos-v27', BASE = ['./', 'estilo.css?v=3', 'produtos.js?v=3', 'acesso.js?v=1', 'app.js?v=3', 'fotos/letra.woff2', 'fotos/emblema.webp', 'fotos/capa.webp'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(BASE)).catch(() => { })); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== APP && x !== FOTOS).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
