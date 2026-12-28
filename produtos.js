@@ -13,11 +13,22 @@ const ADICIONAIS = { vidroColorido: 30, puxador: 50, fechadura: 50, pelicula: 60
 // PORTAS DE LAMBRI E VENEZIANA: o preco sai da medida que o cliente digita (largura e altura em metros), ja com mao de obra.
 // Quando o quilo do aluminio mudar, mexa so em REAJUSTE_ALUMINIO: subiu 5%, coloque 1.05; baixou 3%, coloque 0.97
 const REAJUSTE_ALUMINIO = 1, DESLOCAMENTO = 40; // deslocamento: cobrado uma vez por pedido
-// fechamento: [fator por metro, quanto cada peca cobre em metros]. LB-08 cobre 15 cm e VZ-024 cobre 6,5 cm
-// ACRESCIMO_VENEZIANA: mao de obra a mais para cortar e encaixar tantas pecas. 0.10 = 10%
-const ACRESCIMO_VENEZIANA = 0;
-const porta = (l, a, [k, cobre]) => REAJUSTE_ALUMINIO * (74.4 * l + 84.8 * a + k * (l - 0.14) * Math.ceil((a - 0.13) / cobre - 1e-6) - 8) + 115.2;
-const lambri = (l, a) => porta(l, a, [29.6, 0.15]), veneziana = (l, a) => Math.max(lambri(l, a), porta(l, a, [12, 0.065])) * (1 + ACRESCIMO_VENEZIANA); // a veneziana nunca sai mais barata que a de lambri
+// A fabrica so vende barra de 3 ou de 6 metros. COBRA_BARRA true: cobra as barras que precisam ser compradas; false: cobra so os metros que vao na porta
+const COBRA_BARRA = true;
+const ACRESCIMO_VENEZIANA = 0; // mao de obra a mais na veneziana. 0.10 = 10%
+const SERRA = 0.003; // o que a serra come em cada corte, em metros
+function barras(p) { // menor compra em pedacos de 3 metros (uma barra de 6 vale 2)
+  p = p.filter(x => x > 0).sort((a, b) => b - a); const cabe = n => { // n pedacos de 3 m, juntando o maximo em barras de 6
+    for (let seis = Math.floor(n / 2); seis >= 0; seis--) { const l = [...Array(seis).fill(6), ...Array(n - 2 * seis).fill(3)], poe = i => { if (i === p.length) return true; const viu = new Set(); for (let k = 0; k < l.length; k++) { const v = Math.round(l[k] * 1000); if (viu.has(v) || l[k] + 1e-9 < p[i]) continue; viu.add(v); l[k] -= p[i] + SERRA; if (poe(i + 1)) return true; l[k] += p[i] + SERRA; } return false; }; if (poe(0)) return true; } return false; };
+  const igual = p.every(x => Math.abs(x - p[0]) < 1e-6); if (igual) { const q = m => Math.floor((m + SERRA + 1e-9) / (p[0] + SERRA)), a = q(6), b = q(3); let m = Infinity; for (let s = 0; s <= Math.ceil(p.length / a); s++) { const r = Math.max(0, p.length - s * a); if (!r || b) m = Math.min(m, 2 * s + (r ? Math.ceil(r / b) : 0)); } return m; }
+  let n = Math.max(1, Math.ceil(p.reduce((a, b) => a + b, 0) / 3)); while (!cabe(n)) n++; return n;
+}
+// valores por barra de 3 m ja com a mao de obra. fechamento: [valor, quanto cada peca cobre em metros]. LB-08 cobre 15 cm e VZ-024 cobre 6,5 cm
+function porta(l, a, [v, cobre]) {
+  const n = Math.ceil((a - 0.13) / cobre - 1e-6), usa = p => COBRA_BARRA ? barras(p) : p.reduce((x, y) => x + y, 0) / 3, f = (x, y) => [x, x, y, y];
+  return REAJUSTE_ALUMINIO * (31.2 * usa([a, a, l]) + 79.2 * usa(f(a - 0.03, l - 0.06)) + 16.8 * usa(f(a - 0.13, l - 0.16)) + v * usa(Array(n).fill(l - 0.14))) + 115.2;
+}
+const lambri = (l, a) => porta(l, a, [88.8, 0.15]), veneziana = (l, a) => Math.max(lambri(l, a), porta(l, a, [36, 0.065])) * (1 + ACRESCIMO_VENEZIANA); // a veneziana nunca sai mais barata que a de lambri
 const FORMULAS = {
   portaLambri: { min: [600, 1800], max: [1100, 2500], conta: lambri },
   portaVeneziana: { min: [600, 1800], max: [1100, 2500], conta: veneziana }
