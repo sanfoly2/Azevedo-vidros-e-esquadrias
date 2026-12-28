@@ -23,6 +23,12 @@ const FORMULAS = {
   portaVeneziana: { min: [600, 1800], max: [1100, 2500], conta: veneziana }
 };
 
+// VIDRO SOB MEDIDA (o que o cliente desenha): preco do metro quadrado. Enquanto for 0, aparece "Sob consulta"
+const VIDROS = { temperado: 0, comum: 0, laminado: 0 };
+const ACRESCIMO_FORMATO = 0;          // a mais quando nao e retangulo. 0.40 = 40%
+const VIDRO_COBRA_RETANGULO = true;   // true: cobra o retangulo onde a peca cabe; false: cobra so a area da peca
+const VIDRO_MINIMO_M2 = 0;            // cobranca minima por peca, em metro quadrado
+
 const CATEGORIAS = [
   { id: 'janela', nome: 'Janelas' }, { id: 'porta', nome: 'Portas' }, { id: 'box', nome: 'Box de banheiro' },
   { id: 'bascula', nome: 'Básculas e capelinhas' }, { id: 'sacada', nome: 'Sacadas e corrimãos' }, { id: 'pia', nome: 'Fechamento de pia' }
